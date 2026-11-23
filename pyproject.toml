@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocs-kit-mcp"
+version = "1.1.0"
+description = "MCP server that installs and verifies the OCS userscript toolchain on Windows (Tampermonkey + userscript + optional desktop app)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ocs-kit" }]
+keywords = ["mcp", "model-context-protocol", "windows", "userscript", "tampermonkey"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+  "License :: OSI Approved :: MIT License",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# only needed for the calibrate_mouse tool; everything else is stdlib
+mouse = ["pyautogui>=0.9.54", "pillow>=10"]
+
+[project.scripts]
+ocs-kit-mcp = "ocs_kit_mcp.server:main"
+
+[project.urls]
+Docs = "https://docs.ocsjs.com"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ocs_kit_mcp = ["data/docs/*", "data/files/*"]

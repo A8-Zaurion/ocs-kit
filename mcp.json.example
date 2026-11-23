@@ -1,0 +1,31 @@
+{
+  "_comment": "Copy the 'ocs-kit' block into your MCP client config. Adjust the path. No dependencies needed (stdlib only).",
+  "mcpServers": {
+    "ocs-kit": {
+      "command": "python",
+      "args": [
+        "C:/Users/<you>/ocs-kit-mcp/run_server.py"
+      ],
+      "env": {
+        "PYTHONUTF8": "1"
+      }
+    }
+  },
+  "_alternatives": {
+    "after_pip_install": {
+      "command": "ocs-kit-mcp",
+      "args": []
+    },
+    "with_uv": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "C:/Users/<you>/ocs-kit-mcp",
+        "python",
+        "run_server.py"
+      ]
+    }
+  },
+  "_stdio_note": "有些客户端（部分 VS Code 系插件）要求在条目里补 \"type\": \"stdio\"，被拒绝连接时先加这个字段。"
+}

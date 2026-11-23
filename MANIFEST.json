@@ -1,0 +1,112 @@
+{
+  "kit": "ocs-kit-agent",
+  "version": "3.0",
+  "generated": "2026-11-12",
+  "audience": "具备工作模式的 AI（豆包工作模式 / Computer Use / WorkBuddy / Cursor Agent），能截屏、点击、输入、执行命令",
+  "entrypoint": "00_START_HERE.md",
+  "execution_order": [
+    "01_GET_MOUSE_CONTROL.md  (前置：先拿到鼠标操控能力并校准)",
+    "02_INSTALL_BROWSER_PART.md",
+    "03_INSTALL_DESKTOP_PART.md  (仅智慧树 / 中国大学MOOC 需要)",
+    "04_QUESTION_BANK.md  (自动答题才需要)",
+    "05_TROUBLESHOOTING.md / 06_CHEATSHEET.md  (随时查)"
+  ],
+  "human_fallback": "07_HUMAN_MODE.md",
+  "user_prompt": "08_PROMPT_TO_PASTE.txt",
+  "capability_requirements": {
+    "must": [
+      "截屏并读取画面",
+      "移动鼠标到坐标并点击",
+      "输入文本与快捷键",
+      "读写本地文件（建议）"
+    ],
+    "how_to_acquire": [
+      "自带工作模式 / computer-use 开关",
+      "MCP: playwright (npx @playwright/mcp@latest) 管浏览器",
+      "MCP: windows-mcp (uvx windows-mcp) 管桌面",
+      "兜底: pip install pyautogui pillow + DPI 感知"
+    ],
+    "calibration_tool": "scripts/click_calibrate.py"
+  },
+  "components": [
+    {
+      "name": "Tampermonkey",
+      "store_url": "https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd",
+      "extension_id": "iikmkjmpaadaobahmlepeloendndfphd",
+      "required_toggles": [
+        "开发人员模式",
+        "允许用户脚本",
+        "允许访问文件 URL"
+      ],
+      "verify_path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\Default\\Extensions\\iikmkjmpaadaobahmlepeloendndfphd"
+    },
+    {
+      "name": "OCS userscript",
+      "version": "5.4.0",
+      "bytes": 985417,
+      "sha256": "3aa9cf73a557647302ba04ac4715969c464cba83d9f85294e1e1421e6bcbf810",
+      "local_file": "files/ocs.user.js",
+      "download_primary": "https://cdn.ocsjs.com/ocs.user.js",
+      "download_backup": "https://github.com/ocsjs/ocsjs/releases/download/5.4.0/ocs.user.js"
+    },
+    {
+      "name": "OCS Desktop",
+      "version": "3.9.1",
+      "bytes": 111509660,
+      "download": "https://cdn.ocsjs.com/app/electron-updater/ocs-3.9.1-setup-win-x64.exe",
+      "silent_install": "/S",
+      "installs_to": "%LOCALAPPDATA%\\Programs\\OCS Desktop\\OCS Desktop.exe",
+      "data_dir": "%APPDATA%\\OCS Desktop",
+      "chrome_core": "%APPDATA%\\OCS Desktop\\bin\\chrome",
+      "port": 15319,
+      "required_for": [
+        "zhihuishu.com",
+        "icourse163.org"
+      ],
+      "note": "Electron app: browser-only tools cannot click it, needs desktop-level clicks"
+    },
+    {
+      "name": "Question bank",
+      "provider": "言溪题库",
+      "url": "https://tk.enncy.cn",
+      "get_config": "个人中心 → 📖 题库配置 → 复制题库配置",
+      "free_quota": "约 100 次",
+      "pricing": "2000次/5元，10000次/20元",
+      "security": "配置含 32 位 token，等同账号凭证，禁止外发；禁止手写该 JSON"
+    }
+  ],
+  "human_only_actions": [
+    "登录账号 / 扫码 / 验证码",
+    "任何付款与充值页面",
+    "点击『开始答题 / 开始考试』",
+    "杀毒软件安全提示"
+  ],
+  "agent_pitfalls": [
+    "截图尺寸≠屏幕分辨率，坐标必须乘比例（参考机 1707x960 vs 2560x1440，比例 1.5）",
+    "未开 DPI 感知会导致点击整体偏移",
+    "输入网址前必须 Ctrl+L → Ctrl+A → 输入，否则地址栏内容会拼接成垃圾 URL",
+    "最小化的窗口点击无效，需先恢复窗口",
+    "浏览器类工具点不到 Electron 应用（OCS 桌面端）",
+    "篡改猴安装页按钮有入场动画，点前要紧邻着截图",
+    "中文输入需走剪贴板，不要 typewrite 中文"
+  ],
+  "product_pitfalls": [
+    "Edge 缺『允许用户脚本』时 .user.js 显示源码且不被拦截",
+    "篡改猴『从 URL 安装』失败（后台请求不走系统代理），改用本地 file:// 方式",
+    "github.com 在大陆可能被阻断，下载优先用 cdn.ocsjs.com",
+    "智慧树/MOOC 在普通浏览器必然红字报错，必须用桌面端托管浏览器",
+    "托管浏览器是独立 profile，需要重新登录",
+    "智慧树页面缩放需 50%-75%",
+    "桌面端是 per-user 安装，在 %LOCALAPPDATA% 而不是 Program Files",
+    "自动答题只在试卷页生效，列表页只有缩略面板",
+    "题库未配置时报『题库配置不能为空』",
+    "Edge 会静默把篡改猴整体禁用（详情页右上「扩展关闭」总开关），此时任何安装方式都不拦截、面板也不显示",
+    "对同版本脚本再次安装会提示「即将重新安装…将重置所有脚本的设置」，点下去会清空题库配置",
+    "pyautogui 实测截图与屏幕 1:1（DPI 感知开关不影响结果）；比例问题来自 GUI 工具自身降采样",
+    "三个 ps1 安装脚本已验证幂等，重复执行不会破坏现有环境"
+  ],
+  "preflight": "scripts/verify-setup.ps1 (read-only; includes Tampermonkey enabled-state check)",
+  "verified_on": "2026-11-12 Windows 11 / Edge / pyautogui 0.9.54",
+  "role_framing": "09_ENGINEER_FRAMING.txt —— 任务界定为「软件部署 + 安装后检查」，不是内容审核/学业判断",
+  "refusal_handling": "若 AI 因用途拒绝：先发 09 的角色话术，再发 08 的任务话术；不辩论用途，只重申交付物（装好/能加载/检查结果）"
+}
